@@ -20,7 +20,6 @@ export default defineConfig(({ command, mode }) => {
       emptyOutDir: true,
       // The Content-Security-Policy does not allow fonts inside the stylesheet.
       assetsInlineLimit: 0,
-      rollupOptions: { input: { page: here('index.html'), lab: here('lab.html') } },
     },
   };
 });

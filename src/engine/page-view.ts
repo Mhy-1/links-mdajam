@@ -21,8 +21,8 @@ export interface PageView<Link extends Schedule> {
 
 /**
  * Everything the page shows, from three inputs: the links it holds, what the
- * server last said, and the time. The link page and the schedule lab both call
- * this, so the lab cannot drift from the behaviour it explains.
+ * server last said, and the time. It needs no
+ * browser, so every situation can be tested at any time of day.
  */
 export function viewPage<Link extends Schedule>(input: {
   links: readonly Link[];

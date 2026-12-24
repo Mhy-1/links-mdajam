@@ -11,7 +11,7 @@ const policy: string = vercel.headers[0].headers.find((header: { key: string }) 
 const manifest = JSON.parse(read('public/manifest.json'));
 
 describe('the release', () => {
-  for (const page of ['index.html', 'lab.html']) {
+  for (const page of ['index.html']) {
     it(`${page} runs only scripts the policy allows`, () => {
       const inline = [...read(page).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, source = '']) => source);
       assert.equal(inline.length, 1);
@@ -33,7 +33,7 @@ describe('the release', () => {
 
   it('gives out one address everywhere', () => {
     const claims = /(?:rel="canonical" href="|property="og:(?:url|image)" content="|"url": "(?=[^"]+\/")|<loc>|Sitemap: |\[Open the [^\]]+\]\()(https:[^"<)\s]+)/g;
-    for (const [path, count] of Object.entries({ 'index.html': 4, 'lab.html': 3, 'public/sitemap.xml': 2, 'public/robots.txt': 1, 'README.md': 2 })) {
+    for (const [path, count] of Object.entries({ 'index.html': 4, 'public/sitemap.xml': 1, 'public/robots.txt': 1, 'README.md': 1 })) {
       const addresses = [...read(path).matchAll(claims)].map(([, address = '']) => address);
       assert.equal(addresses.length, count, path);
       for (const address of addresses) assert.equal(new URL(address).origin, site.publicUrl, path);
@@ -41,7 +41,7 @@ describe('the release', () => {
   });
 
   it('asks the proxy in front of it not to add scripts to the pages', () => {
-    for (const page of ['/', '/lab', '/index.html', '/lab.html']) {
+    for (const page of ['/', '/index.html']) {
       const rules = vercel.headers.filter((rule: { source: string }) => new RegExp(`^${rule.source}$`).test(page));
       const caching = rules.flatMap((rule: { headers: { key: string; value: string }[] }) => rule.headers).filter((header: { key: string }) => header.key === 'Cache-Control');
       assert.deepEqual(caching.map((header: { value: string }) => header.value), ['public, max-age=0, must-revalidate, no-transform'], page);

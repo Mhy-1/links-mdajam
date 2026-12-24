@@ -20,7 +20,7 @@ const activeWorker = async (page: Page) => {
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe('activated');
 };
 
-test('opens without a connection, both the page and the lab', async ({ page, context, server }) => {
+test('opens without a connection', async ({ page, context, server }) => {
   await server.arrange({ profile, links: [link('Portfolio', { icon: '/icons/portfolio.svg' })] });
   await page.goto('/');
   await expect(shownLinks(page)).toHaveText(['Portfolio']);
@@ -31,8 +31,6 @@ test('opens without a connection, both the page and the lab', async ({ page, con
   await expect(shownLinks(page)).toHaveText(['Portfolio']);
   await expect(page.getByText('The server is out of reach.')).toBeVisible();
   await expect(page.locator('.link img')).not.toHaveJSProperty('naturalWidth', 0);
-  await page.goto('/lab');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('A link expires');
 
   await context.setOffline(false);
   await page.goto('/');
@@ -48,7 +46,7 @@ test('stores only the files of its own build', async ({ page, server }) => {
 
   const entries = await page.evaluate(cacheContents);
   expect(Object.keys(entries)).toEqual([expect.stringMatching(/^links-shell-[0-9a-f]{12}$/)]);
-  for (const path of Object.values(entries).flat()) expect(path).toMatch(/^\/(index|lab)\.html$|^\/assets\/.+\.(js|css|woff2)$|^\/icons\/.+\.svg$/);
+  for (const path of Object.values(entries).flat()) expect(path).toMatch(/^\/index\.html$|^\/assets\/.+\.(js|css|woff2)$|^\/icons\/.+\.svg$/);
 });
 
 test('takes over from the first worker and clears what it kept', async ({ page, server }) => {

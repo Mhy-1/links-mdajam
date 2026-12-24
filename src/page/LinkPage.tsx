@@ -98,9 +98,6 @@ export function LinkPage({ visit }: { visit: Visit }) {
                 {light === 'day' ? <MoonIcon /> : <SunIcon />}
                 {light === 'day' ? 'Night light' : 'Day light'}
               </button>
-              <a className="text-button" href="/lab">
-                How links keep time
-              </a>
             </div>
             <p>This page sets no cookies and counts nothing.</p>
           </footer>

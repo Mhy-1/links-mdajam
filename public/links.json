@@ -7,11 +7,9 @@
   },
   "links": [
     { "name": "Portfolio", "url": "https://mdajam.com", "icon": "/icons/portfolio.svg" },
+    { "name": "The Lab", "url": "https://lab.mdajam.com", "icon": "/icons/lab.svg" },
     { "name": "GitHub", "url": "https://github.com/Mhy-1", "icon": "/icons/github.svg" },
     { "name": "LinkedIn", "url": "https://linkedin.com/in/msharydajam", "icon": "/icons/linkedin.svg" },
-    { "name": "FlowForge", "url": "https://flowforge.lab.mdajam.com", "icon": "/icons/flow.svg" },
-    { "name": "Same Thread", "url": "https://survey.lab.mdajam.com", "icon": "/icons/threads.svg" },
-    { "name": "CV", "url": "https://mdajam.com/Mshary-Dajam-CV.pdf", "icon": "/icons/cv.svg" },
     { "name": "X", "url": "https://x.com/msaboraldajam", "icon": "/icons/x.svg" }
   ]
 }
