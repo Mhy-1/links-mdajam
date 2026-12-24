@@ -17,12 +17,4 @@ export function safeHref(raw: string): string | null {
   }
 }
 
-/** A short hint about where a link leads. */
-export function destination(href: string): string {
-  const url = new URL(href);
-  if (url.protocol === 'mailto:') return 'Email';
-  if (url.protocol === 'tel:') return 'Phone';
-  return url.hostname.replace(/^www\./, '');
-}
-
 export const opensInNewTab = (href: string): boolean => /^https?:/.test(href);

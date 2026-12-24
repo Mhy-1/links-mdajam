@@ -1,286 +1,335 @@
+/*
+ * The engraving is measured in line spacings, and a spacing is a whole number of
+ * the screen's own pixels. A line that falls between pixels blurs into the blue
+ * and the gold turns grey. pixels.ts keeps --pixel at the size of one of them.
+ */
 :root {
-  --apex: 6.75rem;
-  --portrait: 7.5rem;
+  --pixel: 1px;
+  --side: min(1.5rem, 6.2vw);
+  --row: clamp(56px, 8svh, 68px);
+  --spacing: min(0.68vw, 0.42svh, 3.3px);
+  --above: clamp(20px, 3.4svh, 32px);
+  --below: 56px;
+}
+@supports (width: round(1px, 1px)) {
+  :root {
+    --row: round(clamp(56px, 8svh, 68px), var(--pixel));
+    --spacing: round(min(0.68vw, 0.42svh, 3.3px), var(--pixel));
+    --above: round(clamp(20px, 3.4svh, 32px), var(--pixel));
+    --below: round(56px, var(--pixel));
+  }
 }
 
 body {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: var(--above);
+  background: linear-gradient(var(--ground-high), var(--ground-low)) no-repeat;
+}
+/* index.html holds the names, the script the rest. Here they are one column. */
+#root {
+  display: contents;
 }
 
-/*
- * The light. A conic gradient centred on the portrait is dark on one side of a
- * line and light on the other. Its soft edge is an angle, not a width, so the
- * shadow blurs with distance the way a real one does. It belongs to the wall, so
- * it scrolls with the portrait that casts it.
- */
-.light {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(130vmax 130vmax at 50% var(--apex), var(--lit), var(--lit-far));
+/* The mark, above the names on a phone */
+
+.engraving {
+  display: block;
+  width: calc(var(--spacing) * var(--wide));
+  height: calc(var(--spacing) * var(--tall));
+  overflow: visible;
+  color: var(--metal);
 }
-.light::before,
-.light::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+.seal {
+  display: grid;
+  flex: 1;
+  order: -1;
+  place-items: center;
+  min-height: max(10.5rem, calc(var(--spacing) * 52 + 2.5rem));
 }
-.light::before {
-  background: conic-gradient(
-    from calc(263deg - var(--edge)) at 50% var(--apex),
-    transparent,
-    var(--glow) 7deg,
-    transparent 8deg 187deg,
-    var(--glow) 187deg,
-    transparent 194deg
-  );
-}
-.light::after {
-  background: radial-gradient(130vmax 130vmax at 50% var(--apex), var(--shade), var(--shade-far));
-  -webkit-mask: conic-gradient(from calc(270deg - var(--edge)) at 50% var(--apex), transparent, #000 1.2deg 178.8deg, transparent 180deg);
-  mask: conic-gradient(from calc(270deg - var(--edge)) at 50% var(--apex), transparent, #000 1.2deg 178.8deg, transparent 180deg);
+.woven {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .light {
-    animation: day-so-far 1.8s var(--ease) both;
+  .engraving path {
+    animation: cut 0.9s var(--settle) backwards;
+    animation-delay: calc(var(--line) * 9ms + 120ms);
+    transform-box: fill-box;
+    transform-origin: 0 50%;
   }
-  @keyframes day-so-far {
+  @keyframes cut {
     from {
-      --edge: 0deg;
+      transform: scaleX(0);
     }
   }
 }
 
-/* The scale. Each mark sits where its hour line would leave the first screen. */
-.dial {
-  container-type: size;
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: 100svh;
-  overflow: clip;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-}
-.hour i,
-.hour b,
-.dial-time {
-  --across: max(cos(var(--turn)), -1 * cos(var(--turn)), 0.0001);
-  --reach: min((50cqw - var(--inset)) / var(--across), (100cqh - var(--apex) - var(--inset)) / sin(var(--turn)));
-  position: absolute;
-  left: calc(50cqw - var(--reach) * cos(var(--turn)));
-  top: calc(var(--apex) + var(--reach) * sin(var(--turn)));
-}
-.hour i {
-  --inset: 0px;
-  width: 1.75rem;
-  height: 1px;
-  background: currentColor;
-  transform: translate(-50%, -50%) rotate(calc(-1 * var(--turn)));
-}
-.hour b {
-  --inset: 2rem;
-  display: none;
-  font-weight: inherit;
-  transform: translate(-50%, -50%);
-}
-/* The time hangs above the portrait, on the lit side of the other end of the line. */
-.dial-time {
-  --turn: clamp(12deg, var(--edge), 168deg);
-  --inset: 3.25rem;
-  --reach: min((50cqw - var(--inset)) / var(--across), (var(--apex) - 1.5rem) / sin(var(--turn)));
-  left: calc(50cqw + var(--reach) * cos(var(--turn)) + 1.9rem * sin(var(--turn)));
-  top: calc(var(--apex) - var(--reach) * sin(var(--turn)) + 1rem * cos(var(--turn)));
-  color: var(--ink);
-  transform: translate(-50%, -50%);
-}
+/* The names, one language at each edge */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 2.25rem;
-  width: min(100%, 36rem);
-  min-height: 100svh;
-  margin-inline: auto;
-  padding: calc(var(--apex) - var(--portrait) / 2) 1.5rem 2.5rem;
-}
-
-.profile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.portrait {
-  width: var(--portrait);
-  height: var(--portrait);
-  font-size: calc(var(--portrait) * 0.48);
-  box-shadow: 0 1.1rem 2.4rem -0.9rem oklch(0.2 0.08 271 / 0.55);
-}
-.profile h1 {
-  margin-top: 1.4rem;
-  font-size: clamp(2.75rem, 13.5vw, 5.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-}
-/* Arabic needs room for its marks and must keep its joins. */
-.profile h1:dir(rtl) {
-  letter-spacing: 0;
-  line-height: 1.25;
-}
-.profession {
-  margin-top: 0.7rem;
-  font: 500 clamp(1.25rem, 5.4vw, 1.5rem) / 1.3 var(--display);
-  text-wrap: balance;
-}
-.bio {
-  max-width: 40ch;
-  margin-top: 0.8rem;
-  color: var(--ink-soft);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.specialties {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2rem 1.4rem;
-  margin-top: 1rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-
-.links {
-  border-top: 1px solid var(--rule);
-}
-.links li {
-  border-bottom: 1px solid var(--rule);
-}
-.link {
-  position: relative;
+.letterhead {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 0 1.1rem;
-  min-height: 4.75rem;
-  padding-block: 0.8rem;
-  text-decoration: none;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  column-gap: 0.9rem;
+  align-items: baseline;
+  padding: 0 var(--side) clamp(18px, 3.2svh, 28px);
 }
-/* Light falls on the row under the pointer. */
-.link::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 -1rem;
-  border-radius: 14px;
-  background: var(--veil);
-  opacity: 0;
-  transition: opacity 0.35s var(--ease);
+.letterhead h1 {
+  display: contents;
 }
-.link .face {
-  grid-row: span 2;
-  width: 2.75rem;
-  height: 2.75rem;
-  font-size: 1.35rem;
-}
-.link-name {
-  align-self: end;
-  font: 600 1.4375rem/1.2 var(--display);
-  overflow-wrap: anywhere;
-}
-.link-note {
-  align-self: start;
-  overflow: hidden;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-  text-overflow: ellipsis;
+.letterhead span {
+  font-size: min(8.1vw, 2.5rem);
   white-space: nowrap;
 }
-.link:focus-visible {
-  outline-offset: -3px;
-  border-radius: 14px;
+.letterhead span:lang(ar) {
+  font-size: min(6.15vw, 1.9rem);
 }
-@media (hover: hover) {
-  .link:hover::before {
-    opacity: 1;
+.letterhead p {
+  max-width: 12em;
+  margin-top: 5px;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  text-wrap: balance;
+}
+.letterhead :lang(ar) {
+  justify-self: end;
+  text-align: right;
+}
+
+/* The links */
+
+.list {
+  min-height: calc(5 * var(--row));
+}
+.row {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1rem;
+  min-height: var(--row);
+  padding: 0.35rem var(--side);
+  border-top: 1px solid var(--rule);
+  text-decoration: none;
+  transition: color 0.35s var(--settle);
+  -webkit-tap-highlight-color: transparent;
+}
+li:last-child .row {
+  border-bottom: 1px solid var(--rule);
+}
+.label {
+  display: grid;
+  min-width: 0;
+}
+.name {
+  font: 500 min(1.75rem, 9vw) / 1.2 var(--show);
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+.name:lang(ar) {
+  font-size: min(1.14rem, 6vw);
+  line-height: 1.6;
+  text-align: right;
+}
+.row > .name {
+  color: var(--quiet);
+  transition: color 0.35s var(--settle);
+}
+.until {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+.row:is(:focus-visible, :active) {
+  color: var(--metal);
+  outline-offset: -6px;
+  > .name {
+    color: inherit;
   }
 }
-.link:active::before {
-  opacity: 1;
+@media (hover: hover) {
+  .row:hover {
+    color: var(--metal);
+    > .name {
+      color: inherit;
+    }
+  }
 }
 
 .notice {
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.waiting {
-  border-top: 1px solid var(--rule);
-}
-.waiting i {
-  display: block;
-  height: 4.75rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.footer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  margin-top: auto;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-}
-.footer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
-  color: var(--ink);
+  padding: 0 var(--side) 0.75rem;
+  color: var(--quiet);
   font-size: 0.9375rem;
 }
+
+footer {
+  display: grid;
+  justify-items: center;
+  min-height: var(--below);
+  place-content: center;
+}
+
+/* A phone on its side has room for the names and the links only */
+@media (max-height: 480px) {
+  .seal:not(.alone) {
+    display: none;
+  }
+}
+
+/* Wide enough for the mark to stand between the two languages, where the rules run through it */
+
+@media (min-width: 900px) and (min-height: 540px) {
+  :root {
+    --side: min(5.6vw, 6rem);
+    --spacing: min(0.4957svh, 0.3426vw);
+    /* Exactly this tall, whatever a link says, or the rules would leave the lines of the mark */
+    --row: calc(var(--spacing) * 23);
+    --above: clamp(32px, 6svh, 64px);
+  }
+  @supports (width: round(1px, 1px)) {
+    :root {
+      --spacing: min(round(0.4957svh, var(--pixel)), round(down, 0.3426vw, var(--pixel)));
+      --above: round(clamp(32px, 6svh, 64px), var(--pixel));
+    }
+    .letterhead span,
+    .letterhead p {
+      line-height: round(1.2em, var(--pixel));
+    }
+  }
+
+  .seal:not(.alone) {
+    display: none;
+  }
+  .woven {
+    display: block;
+    position: absolute;
+    top: calc(var(--spacing) * (5 * 23 - var(--tall)) / 2);
+    left: calc((100% - var(--spacing) * var(--wide)) / 2);
+    pointer-events: none;
+  }
+  .woven g {
+    transition: opacity 0.5s var(--settle);
+  }
+
+  .letterhead {
+    padding-bottom: 2rem;
+  }
+  .letterhead span {
+    font-size: min(5.3vw, 5.75rem);
+  }
+  .letterhead span:lang(ar) {
+    font-size: min(4.03vw, 4.4rem);
+  }
+  .letterhead p {
+    max-width: none;
+    margin-top: 14px;
+    font-size: 1.0625rem;
+  }
+
+  .list {
+    margin-top: auto;
+  }
+  nav {
+    position: relative;
+    min-height: calc(5 * var(--row));
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) calc(var(--spacing) * 160) minmax(0, 1fr);
+    justify-content: normal;
+    column-gap: 0;
+    height: var(--row);
+    min-height: 0;
+    padding-block: 0;
+  }
+  /* As large as the row allows, or as the space beside the mark does for this many letters */
+  .name {
+    --beside: calc((100vw - 2 * var(--side) - 160 * var(--spacing)) / 2);
+    --full: min(3.1vw, var(--row) * 0.44);
+    font-size: clamp(var(--full) * 0.62, var(--beside) / (var(--letters) * 0.5), var(--full));
+  }
+  .name:lang(ar) {
+    --full: min(2.1vw, var(--row) * 0.26);
+    grid-column: 3;
+    font-size: clamp(var(--full) * 0.8, var(--beside) / (var(--letters) * 0.55), var(--full));
+    line-height: 1.4;
+  }
+  .name.long {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .until {
+    font-size: min(0.8125rem, var(--row) * 0.19);
+  }
+  .notice {
+    text-align: center;
+  }
+
+  /* A link lights the lines that cross its row */
+  .list:has(li:nth-child(-n + 5) .row:is(:focus-visible, :active)) .woven g {
+    opacity: 0.32;
+  }
+  .list:has(li:nth-child(1) .row:is(:focus-visible, :active)) .woven g:nth-child(1),
+  .list:has(li:nth-child(2) .row:is(:focus-visible, :active)) .woven g:nth-child(2),
+  .list:has(li:nth-child(3) .row:is(:focus-visible, :active)) .woven g:nth-child(3),
+  .list:has(li:nth-child(4) .row:is(:focus-visible, :active)) .woven g:nth-child(4),
+  .list:has(li:nth-child(5) .row:is(:focus-visible, :active)) .woven g:nth-child(5) {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .list:has(li:nth-child(-n + 5) .row:hover) .woven g {
+      opacity: 0.32;
+    }
+    .list:has(li:nth-child(1) .row:hover) .woven g:nth-child(1),
+    .list:has(li:nth-child(2) .row:hover) .woven g:nth-child(2),
+    .list:has(li:nth-child(3) .row:hover) .woven g:nth-child(3),
+    .list:has(li:nth-child(4) .row:hover) .woven g:nth-child(4),
+    .list:has(li:nth-child(5) .row:hover) .woven g:nth-child(5) {
+      opacity: 1;
+    }
+  }
+}
+
+/* Sharing */
 
 .share {
   width: min(24rem, calc(100vw - 2rem));
   max-height: calc(100svh - 2rem);
   margin: auto;
   padding: 0;
-  border: 0;
-  border-radius: 16px;
-  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--ground);
   color: var(--ink);
-  box-shadow: 0 2rem 5rem -1rem oklch(0.15 0.08 271 / 0.6);
 }
 .share::backdrop {
-  background: oklch(0.2 0.07 271 / 0.55);
+  background: rgb(5 11 19 / 0.8);
 }
 .share-body {
   display: grid;
   gap: 1.1rem;
-  padding: 1.25rem 1.5rem 1.5rem;
+  padding: 1.1rem 1.4rem 1.4rem;
 }
-.share header {
+.share-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-inline-end: -0.6rem;
+  margin-inline-end: -0.7rem;
 }
 .share h2 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
 }
 .share-code {
   width: 100%;
-  border-radius: 12px;
-  background: #fff;
-  fill: #10163a;
+  background: var(--ink);
+  fill: var(--ground);
 }
 .share-url {
-  font-weight: 500;
+  color: var(--metal);
+  font-size: 1.0625rem;
   text-align: center;
   user-select: all;
 }
@@ -293,44 +342,18 @@ body {
   flex: 1 1 auto;
 }
 .share [role='status'] {
-  min-height: 1.6em;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
+  min-height: 1.5em;
+  color: var(--quiet);
+  font-size: 0.9375rem;
   text-align: center;
 }
 
-@media (max-width: 23.5rem) {
-  .page {
-    padding-inline: 1.15rem;
-  }
-}
-
-@media (min-width: 40rem) {
-  .link {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .link .face {
-    grid-row: auto;
-  }
-  .link-name,
-  .link-note {
-    align-self: center;
-  }
-  .link-note {
-    max-width: 12rem;
-  }
-}
-
-@media (min-width: 56rem) {
-  :root {
-    --apex: 7.75rem;
-    --portrait: 8.5rem;
-  }
-  .hour b {
-    display: block;
-  }
-  .page {
-    gap: 2.75rem;
-    padding-bottom: 5rem;
+@media (prefers-reduced-motion: reduce) {
+  .woven g,
+  .row,
+  .row > .name,
+  .button,
+  .text-button {
+    transition: none;
   }
 }

@@ -62,12 +62,12 @@ export function ShareDialog() {
         onClick={(event) => event.target === dialog.current && dialog.current.close()}
       >
         <div className="share-body">
-          <header>
+          <div className="share-top">
             <h2 id="share-title">Share this page</h2>
             <button type="button" className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close">
               <CloseIcon />
             </button>
-          </header>
+          </div>
           <svg className="share-code" viewBox={`0 0 ${shareCode.size} ${shareCode.size}`} role="img" aria-label={`QR code for ${site.publicUrl}`}>
             <path d={shareCode.path} />
           </svg>

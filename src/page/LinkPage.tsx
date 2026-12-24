@@ -1,65 +1,41 @@
 import { useSyncExternalStore } from 'react';
-import { formatInstant, listDirection } from '../lib/format.ts';
+import { small, wide } from 'virtual:engraving';
+import { formatInstant } from '../lib/format.ts';
 import { site } from '../site.ts';
-import { Dial } from '../ui/Dial.tsx';
-import { Face } from '../ui/Face.tsx';
-import { MoonIcon, SunIcon } from '../ui/icons.tsx';
-import { useLight } from '../ui/useLight.ts';
+import { Engraving } from '../ui/Engraving.tsx';
 import { LinkRow } from './LinkRow.tsx';
 import type { Visit } from './session.ts';
 import { ShareDialog } from './ShareDialog.tsx';
 
 const homeHost = new URL(site.home).hostname;
 
+/** On a wide page the mark stands across the first five rows, and each row is 23 lines tall. page.css says the same. */
+const above = (5 * 23 - wide.height) / 2;
+const bands = [0, 1, 2, 3, 4].map((row) => wide.cuts.filter(({ line }) => Math.floor((above + line) / 23) === row));
+
+/** Everything below the names, which index.html already holds. */
 export function LinkPage({ visit }: { visit: Visit }) {
-  const { view, profile, savedAt, now } = useSyncExternalStore(visit.subscribe, visit.getState);
-  const { light, toggle } = useLight();
-  const name = profile?.name || site.owner;
+  const { view, savedAt, now } = useSyncExternalStore(visit.subscribe, visit.getState);
+  const isBare = view.mode !== 'loading' && view.visible.length === 0;
 
   return (
     <>
-      <Dial now={now} />
-      <main className="page">
-        <header className="profile">
-          <Face className="portrait" src={profile?.imageUrl ?? ''} name={name} size={128} />
-          <h1 dir="auto">{name}</h1>
-          {profile?.profession && (
-            <p className="profession" dir="auto">
-              {profile.profession}
-            </p>
-          )}
-          {profile?.bio && (
-            <p className="bio" dir="auto">
-              {profile.bio}
-            </p>
-          )}
-          {profile && profile.specialties.length > 0 && (
-            <ul className="specialties" aria-label="Specialties" dir={listDirection(profile.specialties)}>
-              {profile.specialties.map((specialty) => (
-                <li key={specialty}>
-                  <bdi>{specialty}</bdi>
-                </li>
-              ))}
-            </ul>
-          )}
-        </header>
-
+      <div className={isBare ? 'seal alone' : 'seal'}>
+        <Engraving className="engraving" drawing={small} bands={[small.cuts]} />
+      </div>
+      <main className="list">
         {view.mode === 'offline' && savedAt !== null && (
           <p className="notice" role="status">
-            The server is out of reach. These links were saved {formatInstant(savedAt, now)}.{' '}
+            You are offline. These links were saved {formatInstant(savedAt, now)}.{' '}
             <button type="button" className="inline-button" onClick={visit.retry}>
               Try again
             </button>
           </p>
         )}
-
         {view.mode === 'loading' && (
-          <div className="waiting" role="status">
-            <span className="unseen">Loading links</span>
-            <i />
-            <i />
-            <i />
-          </div>
+          <p className="unseen" role="status">
+            Loading links
+          </p>
         )}
         {view.mode === 'unavailable' && (
           <section className="message" role="alert">
@@ -72,16 +48,7 @@ export function LinkPage({ visit }: { visit: Visit }) {
             </button>
           </section>
         )}
-        {view.visible.length > 0 && (
-          <nav aria-label="Links">
-            <ul className="links" dir={listDirection(view.visible.map((link) => link.name))}>
-              {view.visible.map((link) => (
-                <LinkRow key={link.id} link={link} now={now} />
-              ))}
-            </ul>
-          </nav>
-        )}
-        {view.mode !== 'loading' && view.mode !== 'unavailable' && view.visible.length === 0 && (
+        {isBare && view.mode !== 'unavailable' && (
           <section className="message">
             <h2>No links are live right now</h2>
             <p>
@@ -89,20 +56,20 @@ export function LinkPage({ visit }: { visit: Visit }) {
             </p>
           </section>
         )}
-
-        {view.mode !== 'loading' && (
-          <footer className="footer">
-            <div className="footer-actions">
-              <ShareDialog />
-              <button type="button" className="text-button" onClick={toggle}>
-                {light === 'day' ? <MoonIcon /> : <SunIcon />}
-                {light === 'day' ? 'Night light' : 'Day light'}
-              </button>
-            </div>
-            <p>This page sets no cookies and counts nothing.</p>
-          </footer>
+        {!isBare && (
+          <nav aria-label="Links">
+            <Engraving className="engraving woven" drawing={wide} bands={bands} />
+            <ul>
+              {view.visible.map((link) => (
+                <LinkRow key={link.id} link={link} now={now} />
+              ))}
+            </ul>
+          </nav>
         )}
       </main>
+      <footer>
+        <ShareDialog />
+      </footer>
     </>
   );
 }

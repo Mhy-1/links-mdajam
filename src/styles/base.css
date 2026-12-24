@@ -1,86 +1,32 @@
 /*
- * One idea: a wall in changing light. Light is warm, shade is periwinkle, and
- * the line between them is the present moment.
+ * The page is a calling card: dark blue, ivory type, and one mark cut in gold
+ * lines. Gold is kept for what is engraved and for what the visitor points at.
  */
+
 /* System fonts scaled to the size of the real ones, so nothing moves when those arrive. */
 @font-face {
-  font-family: 'El Messiri Fallback';
-  src: local('Georgia Bold'), local('Georgia-Bold'), local('Noto Serif Bold');
-  size-adjust: 84.2%;
-  ascent-override: 121%;
-  descent-override: 64%;
+  font-family: 'Cormorant Fallback';
+  src: local('Georgia'), local('Noto Serif');
+  size-adjust: 88%;
+  ascent-override: 105%;
+  descent-override: 33%;
   line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Readex Pro Fallback';
-  src: local('Arial'), local('ArialMT'), local('Roboto');
-  size-adjust: 108.6%;
-  ascent-override: 92%;
-  descent-override: 23%;
-  line-gap-override: 0%;
-}
-
-@property --edge {
-  syntax: '<angle>';
-  inherits: true;
-  initial-value: 90deg;
 }
 
 :root {
-  color-scheme: light;
-  --lit: oklch(0.985 0.014 92);
-  --lit-far: oklch(0.94 0.036 86);
-  --shade: oklch(0.805 0.062 268);
-  --shade-far: oklch(0.735 0.082 268);
-  --glow: oklch(0.89 0.105 78);
-  --ink: oklch(0.235 0.08 271);
-  --ink-soft: oklch(0.335 0.075 271);
-  --rule: oklch(0.235 0.08 271 / 0.2);
-  --veil: oklch(1 0 0 / 0.34);
-  --plate: oklch(0.52 0.075 268);
-  --on-plate: oklch(0.985 0.014 92);
-  --panel: oklch(0.985 0.014 92);
-  --wrong: oklch(0.36 0.135 25);
-
-  --display: 'El Messiri Variable', 'El Messiri Fallback', Georgia, serif;
-  --text: 'Readex Pro Variable', 'Readex Pro Fallback', system-ui, sans-serif;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* The same tokens for night, chosen by the system or by hand. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-light='day']) {
-    color-scheme: dark;
-    --lit: oklch(0.425 0.085 263);
-    --lit-far: oklch(0.335 0.078 268);
-    --shade: oklch(0.225 0.062 272);
-    --shade-far: oklch(0.17 0.052 274);
-    --glow: oklch(0.475 0.095 259);
-    --ink: oklch(0.965 0.02 90);
-    --ink-soft: oklch(0.91 0.028 90);
-    --rule: oklch(0.965 0.02 90 / 0.2);
-    --veil: oklch(1 0 0 / 0.09);
-    --plate: oklch(0.55 0.07 268);
-    --on-plate: oklch(0.985 0.014 92);
-    --panel: oklch(0.27 0.07 270);
-    --wrong: oklch(0.9 0.07 50);
-  }
-}
-:root[data-light='night'] {
   color-scheme: dark;
-  --lit: oklch(0.425 0.085 263);
-  --lit-far: oklch(0.335 0.078 268);
-  --shade: oklch(0.225 0.062 272);
-  --shade-far: oklch(0.17 0.052 274);
-  --glow: oklch(0.475 0.095 259);
-  --ink: oklch(0.965 0.02 90);
-  --ink-soft: oklch(0.91 0.028 90);
-  --rule: oklch(0.965 0.02 90 / 0.2);
-  --veil: oklch(1 0 0 / 0.09);
-  --plate: oklch(0.55 0.07 268);
-  --on-plate: oklch(0.985 0.014 92);
-  --panel: oklch(0.27 0.07 270);
-  --wrong: oklch(0.9 0.07 50);
+  --ground: #0d1d2f;
+  --ground-high: #11253b;
+  --ground-low: #0b1928;
+  --ink: #f3eee4;
+  --quiet: #aebbc9;
+  --metal: #d0a467;
+  --metal-bright: #e9c793;
+  --rule: #6f5a3d;
+  --show: 'Cormorant', 'Cormorant Fallback', 'Alyamama', serif;
+  --show-arabic: 'Alyamama', 'Cormorant', serif;
+  --text: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -93,57 +39,57 @@
 }
 
 html {
-  background: var(--shade);
+  background: var(--ground-low);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--ink-soft) transparent;
+  scrollbar-color: var(--rule) var(--ground-low);
 }
 
 body {
-  min-height: 100dvh;
   color: var(--ink);
-  font: 400 1rem/1.6 var(--text);
-  font-variant-numeric: tabular-nums;
+  font: 400 1rem/1.5 var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
-h2,
-h3 {
-  font-family: var(--display);
-  font-weight: 600;
-  line-height: 1.1;
-  text-wrap: balance;
+h2 {
+  font: 500 1em/1.2 var(--show);
+  letter-spacing: -0.012em;
 }
 
-ul,
-ol {
+/* Alyamama is drawn larger than Cormorant, and Arabic letters are never spaced */
+:is(h1, .name) :lang(ar),
+.name:lang(ar) {
+  font-family: var(--show-arabic);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+ul {
   padding: 0;
   list-style: none;
 }
 
 a {
   color: inherit;
+  text-decoration-color: var(--metal);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.25em;
 }
 
-button,
-input {
+button {
   font: inherit;
   color: inherit;
-}
-button {
   cursor: pointer;
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--lit);
+  background: var(--metal);
+  color: var(--ground);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--metal);
   outline-offset: 3px;
 }
 
@@ -162,127 +108,75 @@ button {
 
 .button {
   min-height: 48px;
-  padding: 0 1.35rem;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--lit);
-  font-weight: 500;
-  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+  padding: 0 1.4rem;
+  border: 1px solid var(--metal);
+  border-radius: 2px;
+  background: var(--metal);
+  color: var(--ground);
+  transition:
+    background-color 0.3s var(--settle),
+    border-color 0.3s var(--settle);
 }
 .button.quiet {
   background: transparent;
   color: var(--ink);
 }
-:root[data-light='night'] .button:not(.quiet) {
-  color: var(--shade);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-light='day']) .button:not(.quiet) {
-    color: var(--shade);
-  }
-}
 @media (hover: hover) {
   .button:hover {
-    background: transparent;
-    color: var(--ink);
-  }
-  :root .button:not(.quiet):hover {
-    color: var(--ink);
+    border-color: var(--metal-bright);
+    background: var(--metal-bright);
   }
   .button.quiet:hover {
-    background: var(--veil);
+    background: rgb(208 164 103 / 0.12);
   }
 }
 
+.text-button,
+.icon-button,
+.inline-button {
+  border: 0;
+  background: none;
+}
 .text-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-weight: 500;
-  text-decoration: underline transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color 0.25s var(--ease);
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  color: var(--quiet);
+  transition: color 0.3s var(--settle);
 }
-.text-button:hover {
-  text-decoration-color: currentColor;
-}
-
-.inline-button {
-  min-height: 44px;
-  padding: 0 0.25rem;
-  border: 0;
-  background: none;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-}
-
 .icon-button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  transition: background-color 0.25s var(--ease);
+  width: 48px;
+  height: 48px;
 }
-.icon-button:hover {
-  background: var(--veil);
+.inline-button {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  text-decoration: underline 1px var(--metal);
+  text-underline-offset: 0.25em;
 }
-
-/* A picture, or a letter where the picture would be. */
-.face {
-  display: grid;
-  flex: none;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--plate);
-  color: var(--on-plate);
-  font-family: var(--display);
-  font-weight: 600;
-  /* The capitals sit high in their line box. */
-  line-height: 1.16;
-}
-.face img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+@media (hover: hover) {
+  .text-button:hover {
+    color: var(--metal);
+  }
 }
 
 .message {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  padding-block: 1.5rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
   text-align: center;
 }
-.message h1,
-.message h2 {
-  font-size: 1.75rem;
+.message :is(h1, h2) {
+  font-size: clamp(1.9rem, 7vw, 2.6rem);
 }
 .message p {
-  max-width: 38ch;
-  color: var(--ink-soft);
-  text-wrap: balance;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+  color: var(--quiet);
 }

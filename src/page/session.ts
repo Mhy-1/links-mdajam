@@ -1,4 +1,4 @@
-import type { LinkItem, PageContent, Profile } from '../data/content.ts';
+import type { LinkItem } from '../data/content.ts';
 import { readCopy, writeCopy, type SavedCopy, type Store } from '../data/saved-copy.ts';
 import { viewPage, type Connection, type PageView } from '../engine/page-view.ts';
 import { shouldRefresh, type RefreshTrigger } from '../engine/snapshot.ts';
@@ -15,7 +15,6 @@ export interface Host {
 
 export interface VisitState {
   view: PageView<LinkItem>;
-  profile: Profile | null;
   savedAt: number | null;
   now: number;
 }
@@ -24,7 +23,7 @@ export interface VisitState {
  * One open page: it starts from the saved copy, asks the server, and keeps
  * looking at the clock. It has no opinion about how any of this is drawn.
  */
-export function openVisit(load: () => Promise<PageContent>, host: Host) {
+export function openVisit(load: () => Promise<LinkItem[]>, host: Host) {
   let copy: SavedCopy | null = readCopy(host.store);
   let connection: Connection = 'waiting';
   let last = { triedAt: 0, failed: false };
@@ -35,9 +34,8 @@ export function openVisit(load: () => Promise<PageContent>, host: Host) {
 
   function look(): VisitState {
     const now = host.now();
-    const view = viewPage({ links: copy?.content.links ?? [], savedAt: copy?.savedAt ?? null, connection, now });
-    const hasContent = view.mode !== 'loading' && view.mode !== 'unavailable';
-    return { view, now, savedAt: copy?.savedAt ?? null, profile: hasContent ? (copy?.content.profile ?? null) : null };
+    const savedAt = copy?.savedAt ?? null;
+    return { view: viewPage({ links: copy?.links ?? [], savedAt, connection, now }), now, savedAt };
   }
 
   /** Judge everything again by the clock now, then set one short timer. */
@@ -59,7 +57,7 @@ export function openVisit(load: () => Promise<PageContent>, host: Host) {
     isAsking = true;
     last = { triedAt: host.now(), failed: false };
     try {
-      copy = { content: await load(), savedAt: host.now() };
+      copy = { links: await load(), savedAt: host.now() };
       connection = 'answered';
       writeCopy(host.store, copy);
     } catch {
@@ -90,7 +88,7 @@ export function openVisit(load: () => Promise<PageContent>, host: Host) {
 
 export type Visit = ReturnType<typeof openVisit>;
 
-export function openBrowserVisit(load: () => Promise<PageContent>): Visit {
+export function openBrowserVisit(load: () => Promise<LinkItem[]>): Visit {
   const visit = openVisit(load, {
     now: () => Date.now(),
     isHidden: () => document.hidden,

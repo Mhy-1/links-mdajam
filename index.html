@@ -7,8 +7,7 @@
     <meta name="description" content="Links to Mshary Dajam's work and profiles, kept current by a schedule." />
     <link rel="canonical" href="https://links.mdajam.com/" />
 
-    <meta name="theme-color" content="#a6b6e4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141a37" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#11253b" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -19,10 +18,10 @@
     <meta property="og:site_name" content="Mshary Dajam" />
     <meta property="og:title" content="Mshary Dajam | Links" />
     <meta property="og:description" content="Links to my work and profiles, kept current by a schedule." />
-    <meta property="og:image" content="https://links.mdajam.com/share.png" />
-    <meta property="og:image:width" content="2400" />
-    <meta property="og:image:height" content="1260" />
-    <meta property="og:image:alt" content="The name Mshary Dajam on a wall lit like a sundial, half in light and half in blue shade." />
+    <meta property="og:image" content="https://links.mdajam.com/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The name Mshary Dajam in English and Arabic, below an MD mark engraved in gold lines on dark blue." />
     <meta name="twitter:card" content="summary_large_image" />
 
     <script type="application/ld+json">
@@ -34,7 +33,7 @@
           "@type": "Person",
           "name": "Mshary Ali Dajam",
           "alternateName": "Mshary Dajam",
-          "jobTitle": "Software Engineer",
+          "jobTitle": "SAP FICO Consultant & Software Engineer",
           "url": "https://mdajam.com",
           "sameAs": [
             "https://github.com/Mhy-1",
@@ -45,34 +44,21 @@
       }
     </script>
 
-    <!-- Runs before the first paint. Its hash is allowed in vercel.json. -->
-    <script>
-      (() => {
-        const root = document.documentElement;
-        const at = new Date();
-        root.style.setProperty('--edge', `${(((at.getHours() + at.getMinutes() / 60 + 18) % 24) % 12) * 15}deg`);
-        try {
-          const light = localStorage.getItem('links:light');
-          if (light) root.dataset.light = light;
-        } catch {}
-      })();
-    </script>
-    <link rel="preload" href="/node_modules/@fontsource-variable/el-messiri/files/el-messiri-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource-variable/readex-pro/files/readex-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/cormorant/files/cormorant-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/alyamama/files/alyamama-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div class="light" aria-hidden="true"></div>
+    <header class="letterhead">
+      <h1><span>{{name}}</span> <span lang="ar" dir="rtl">{{nameArabic}}</span></h1>
+      <p>{{profession}}</p>
+      <p lang="ar" dir="rtl">{{professionArabic}}</p>
+    </header>
     <div id="root">
-      <main class="page">
-        <header class="profile">
-          <span class="face portrait" aria-hidden="true">M</span>
-          <h1>Mshary Dajam</h1>
-        </header>
-        <div class="waiting"><i></i><i></i><i></i></div>
-        <noscript>
-          <p class="message">This page needs JavaScript. You can also go to <a href="https://mdajam.com">mdajam.com</a>.</p>
-        </noscript>
+      <div class="seal"></div>
+      <main class="list">
+        <noscript><p class="message">The links need JavaScript. You can also go to <a href="https://mdajam.com">mdajam.com</a>.</p></noscript>
       </main>
+      <footer></footer>
     </div>
     <script type="module" src="/src/page/main.tsx"></script>
   </body>

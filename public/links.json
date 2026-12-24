@@ -1,15 +1,15 @@
 {
   "profile": {
     "name": "Mshary Dajam",
-    "profession": "Software Engineer",
-    "bio": "I turn business processes into reliable systems, automation and bilingual products.",
-    "specialties": ["Web apps", "ERP and SAP FI/CO", "Arabic and English"]
+    "nameArabic": "مشاري دعجم",
+    "profession": "SAP FICO Consultant & Software Engineer",
+    "professionArabic": "استشاري SAP FICO ومهندس برمجيات"
   },
   "links": [
-    { "name": "Portfolio", "url": "https://mdajam.com", "icon": "/icons/portfolio.svg" },
-    { "name": "The Lab", "url": "https://lab.mdajam.com", "icon": "/icons/lab.svg" },
-    { "name": "GitHub", "url": "https://github.com/Mhy-1", "icon": "/icons/github.svg" },
-    { "name": "LinkedIn", "url": "https://linkedin.com/in/msharydajam", "icon": "/icons/linkedin.svg" },
-    { "name": "X", "url": "https://x.com/msaboraldajam", "icon": "/icons/x.svg" }
+    { "name": "Portfolio", "nameArabic": "الموقع الشخصي", "url": "https://mdajam.com" },
+    { "name": "The Lab", "nameArabic": "المختبر", "url": "https://lab.mdajam.com" },
+    { "name": "GitHub", "nameArabic": "الأكواد", "url": "https://github.com/Mhy-1" },
+    { "name": "LinkedIn", "nameArabic": "الملف المهني", "url": "https://linkedin.com/in/msharydajam" },
+    { "name": "X", "nameArabic": "إكس", "url": "https://x.com/msaboraldajam" }
   ]
 }

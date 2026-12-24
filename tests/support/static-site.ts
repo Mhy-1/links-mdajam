@@ -9,6 +9,7 @@ const TYPES: Record<string, string> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
@@ -19,7 +20,6 @@ interface VercelConfig {
 
 /** What a test wants `/links.json` to hold, and how the server should behave. */
 export interface Arrangement {
-  profile?: Record<string, unknown>;
   links?: Record<string, unknown>[];
   /** `down` answers 500, `silent` never answers, `garbled` answers with a web page. */
   mode?: 'up' | 'down' | 'silent' | 'garbled';
@@ -60,11 +60,11 @@ export function createStaticSite(folder: string) {
 
     if (pathname === '/links.json') asked += 1;
     if (pathname === '/links.json' && arranged) {
-      const { profile = {}, links = [], mode = 'up' } = arranged;
+      const { links = [], mode = 'up' } = arranged;
       if (mode === 'silent') return;
       if (mode === 'down') return response.writeHead(500).end();
       if (mode === 'garbled') return response.end('<!doctype html><title>Sign in</title>');
-      return response.end(JSON.stringify({ profile, links }));
+      return response.end(JSON.stringify({ links }));
     }
 
     const file = normalize(pathname === '/' ? '/index.html' : pathname);
