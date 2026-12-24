@@ -3,12 +3,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-/** What a page needs to open offline. Fonts for other scripts and share images are not. */
-const isShellFile = (file: string) =>
-  file === 'index.html' ||
-  /^assets\/.+\.(js|css)$/.test(file) ||
-  /^assets\/.+-latin-wght-normal-.+\.woff2$/.test(file) ||
-  /^icons\/.+\.svg$/.test(file);
+/** What the page needs to open offline. Icons and the share image are for others. */
+const isShellFile = (file: string) => file === 'index.html' || /^assets\/.+\.(js|css|woff2)$/.test(file);
 
 /**
  * Writes sw.js after a build, with the exact list of files that build produced.

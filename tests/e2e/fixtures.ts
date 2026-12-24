@@ -10,13 +10,6 @@ const MINUTE = 60_000;
 
 export const stamp = (minutesFromNoon: number) => new Date(NOON + minutesFromNoon * MINUTE).toISOString();
 
-export const profile = {
-  name: 'Lina Ferro',
-  profession: 'Set designer',
-  bio: 'A fictional person for tests.',
-  specialties: ['Theatre', 'Film'],
-};
-
 export const link = (name: string, extra: Record<string, unknown> = {}) => ({
   name,
   url: `https://${name.toLowerCase().replaceAll(' ', '-')}.example.com`,
@@ -81,4 +74,4 @@ export const test = base.extend<Fixtures>({
   ],
 });
 
-export const shownLinks = (page: Page) => page.getByRole('navigation', { name: 'Links' }).locator('.link-name');
+export const shownLinks = (page: Page) => page.getByRole('navigation', { name: 'Links' }).locator('.label .name');

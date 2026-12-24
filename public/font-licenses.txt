@@ -1,7 +1,8 @@
-Fonts served by this site, both under the SIL Open Font License 1.1:
+Fonts served by this site, all under the SIL Open Font License 1.1:
 
-Copyright 2015 The El Messiri Project Authors (https://github.com/Gue3bara/El-Messiri)
-Copyright 2019 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro)
+Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+Copyright 2025 The Alyamama Project Authors (https://github.com/Mestaratype/AlYamama)
+Copyright 2019 IBM Corp. All rights reserved. (IBM Plex Sans, IBM Plex Sans Arabic)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -8,11 +8,12 @@ export default defineConfig([
   globalIgnores(['dist*/', 'playwright-report/', 'test-results/', 'tests/support/first-worker.js']),
   js.configs.recommended,
   tseslint.configs.strict,
+  // The compiler already makes every array read say what happens past the end.
+  { rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
   {
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
-    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
   { files: ['src/service-worker.js'], languageOptions: { globals: globals.serviceworker } },
   {

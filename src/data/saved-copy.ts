@@ -1,16 +1,13 @@
-import type { LinkItem, PageContent, Profile } from './content.ts';
+import type { LinkItem } from './content.ts';
 import { safeHref } from '../lib/safe-href.ts';
 
-/**
- * The key is new on purpose. The previous release read `linktree_data` in a
- * different shape, so sharing that key would break it after a rollback.
- */
-const KEY = 'links:page:v2';
-const RETIRED_KEYS = ['linktree_data', 'linktree_theme'];
+/** The key changes with the shape, so that a release never reads another one's copy. */
+const KEY = 'links:page:v3';
+const RETIRED_KEYS = ['links:page:v2', 'links:light', 'linktree_data', 'linktree_theme'];
 
 export interface SavedCopy {
   savedAt: number;
-  content: PageContent;
+  links: LinkItem[];
 }
 
 export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -21,26 +18,19 @@ const isDate = (value: unknown): value is string | null => value === null || isT
 
 const isLink = (value: unknown): value is LinkItem =>
   isRecord(value) &&
-  [value.id, value.name, value.href, value.iconUrl].every(isText) &&
+  [value.id, value.name, value.nameArabic, value.href].every(isText) &&
   safeHref(value.href as string) !== null &&
   isDate(value.startsAt) &&
   isDate(value.endsAt);
-
-const isProfile = (value: unknown): value is Profile =>
-  isRecord(value) &&
-  [value.name, value.profession, value.bio, value.imageUrl].every(isText) &&
-  Array.isArray(value.specialties) &&
-  value.specialties.every(isText);
 
 /** Storage belongs to the visitor and may hold anything, so check all of it. */
 export function readCopy(store: Store): SavedCopy | null {
   try {
     const saved: unknown = JSON.parse(store.getItem(KEY) ?? 'null');
-    if (!isRecord(saved) || !Number.isFinite(saved.savedAt) || !isRecord(saved.content)) return null;
-    const { profile, links } = saved.content;
-    if (!isProfile(profile)) return null;
+    if (!isRecord(saved) || !Number.isFinite(saved.savedAt)) return null;
+    const { links } = saved;
     if (!Array.isArray(links) || !links.every(isLink)) return null;
-    return { savedAt: saved.savedAt as number, content: { profile, links } };
+    return { savedAt: saved.savedAt as number, links };
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { LinkItem, PageContent } from '../../src/data/content.ts';
+import type { LinkItem } from '../../src/data/content.ts';
 import { openVisit, type Host } from '../../src/page/session.ts';
 
 const noon = Date.parse('2026-05-04T12:00:00Z');
@@ -10,8 +10,8 @@ const DAY = 24 * 60 * MINUTE;
 const item = (name: string, startsAt: string | null = null, endsAt: string | null = null): LinkItem => ({
   id: name,
   name,
+  nameArabic: '',
   href: `https://${name.toLowerCase()}.example.com`,
-  iconUrl: '',
   startsAt,
   endsAt,
 });
@@ -22,7 +22,7 @@ function createWorld(saved: Record<string, string> = {}) {
     now: noon,
     hidden: false,
     answers: 0,
-    content: { profile: { name: 'Lina', profession: '', bio: '', specialties: [], imageUrl: '' }, links: [] } as PageContent,
+    links: [] as LinkItem[],
     online: true,
     timers: new Map<number, { run: () => void; at: number }>(),
     stored: new Map(Object.entries(saved)),
@@ -46,7 +46,7 @@ function createWorld(saved: Record<string, string> = {}) {
   const load = async () => {
     if (!world.online) throw new Error('offline');
     world.answers += 1;
-    return world.content;
+    return world.links;
   };
   const settle = () => new Promise((resolve) => setImmediate(resolve));
   /** Lets time pass and fires timers in order, as an awake tab would. */
@@ -70,7 +70,7 @@ const shown = (visit: ReturnType<typeof openVisit>) => visit.getState().view.vis
 describe('an open visit', () => {
   it('drops and adds links on the exact boundary', async () => {
     const { world, host, load, settle, pass } = createWorld();
-    world.content.links = [item('Before', null, '2026-05-04T12:20:30Z'), item('After', '2026-05-04T12:20:30Z')];
+    world.links = [item('Before', null, '2026-05-04T12:20:30Z'), item('After', '2026-05-04T12:20:30Z')];
     const visit = openVisit(load, host);
     await settle();
 
@@ -82,7 +82,7 @@ describe('an open visit', () => {
 
   it('reaches a boundary further away than one timer can count', async () => {
     const { world, host, load, settle, pass } = createWorld();
-    world.content.links = [item('Far', new Date(noon + 40 * DAY).toISOString())];
+    world.links = [item('Far', new Date(noon + 40 * DAY).toISOString())];
     const visit = openVisit(load, host);
     await settle();
     await pass(40 * DAY - 1);
@@ -93,7 +93,7 @@ describe('an open visit', () => {
 
   it('sets no timers while hidden and catches up on return', async () => {
     const { world, host, load, settle } = createWorld();
-    world.content.links = [item('Ends', null, '2026-05-04T13:00:00Z')];
+    world.links = [item('Ends', null, '2026-05-04T13:00:00Z')];
     const visit = openVisit(load, host);
     await settle();
 
@@ -112,7 +112,7 @@ describe('an open visit', () => {
 
   it('shows the saved copy at once and stays on schedule offline', async () => {
     const first = createWorld();
-    first.world.content.links = [item('Always'), item('Ends', null, '2026-05-04T13:00:00Z')];
+    first.world.links = [item('Always'), item('Ends', null, '2026-05-04T13:00:00Z')];
     openVisit(first.load, first.host);
     await first.settle();
 
@@ -129,7 +129,7 @@ describe('an open visit', () => {
   it('asks again as soon as the connection returns', async () => {
     const { world, host, load, settle } = createWorld();
     world.online = false;
-    world.content.links = [item('Always')];
+    world.links = [item('Always')];
     const visit = openVisit(load, host);
     await settle();
     assert.equal(visit.getState().view.mode, 'unavailable');
