@@ -9,7 +9,7 @@ export type Situation = (typeof SITUATIONS)[number];
 export interface Setup {
   situation: Situation;
   now: number;
-  /** Whether the server applies the list rule from the README. */
+  /** Whether the server holds back links that are not live. */
   privateServer: boolean;
 }
 
