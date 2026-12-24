@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 
 /** What a page needs to open offline. Fonts for other scripts and share images are not. */
 const isShellFile = (file: string) =>
-  /^(index|lab)\.html$/.test(file) ||
+  file === 'index.html' ||
   /^assets\/.+\.(js|css)$/.test(file) ||
   /^assets\/.+-latin-wght-normal-.+\.woff2$/.test(file) ||
   /^icons\/.+\.svg$/.test(file);

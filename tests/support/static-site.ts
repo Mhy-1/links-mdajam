@@ -14,7 +14,6 @@ const TYPES: Record<string, string> = {
 };
 
 interface VercelConfig {
-  rewrites: { source: string; destination: string }[];
   headers: { source: string; headers: { key: string; value: string }[] }[];
 }
 
@@ -68,8 +67,7 @@ export function createStaticSite(folder: string) {
       return response.end(JSON.stringify({ profile, links }));
     }
 
-    const rewritten = config.rewrites.find((rule) => rule.source === pathname)?.destination ?? pathname;
-    const file = normalize(rewritten === '/' ? '/index.html' : rewritten);
+    const file = normalize(pathname === '/' ? '/index.html' : pathname);
     try {
       const isFirstWorker = firstWorker && file === '/sw.js';
       const content = await readFile(isFirstWorker ? 'tests/support/first-worker.js' : join(folder, file));

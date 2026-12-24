@@ -11,7 +11,7 @@
 const PREFIX = 'links-shell-';
 const CACHE = `${PREFIX}__VERSION__`;
 const FILES = ['__FILES__'].flat();
-const PAGES = { '/': '/index.html', '/lab': '/lab.html' };
+const PAGE = '/index.html';
 const PATIENCE = 4000;
 
 self.addEventListener('install', (event) => {
@@ -40,8 +40,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    const page = PAGES[url.pathname.replace(/\/$/, '') || '/'];
-    if (page) event.respondWith(openPage(request, page));
+    if (url.pathname === '/') event.respondWith(openPage(request));
   } else if (FILES.includes(url.pathname)) {
     event.respondWith(fromCache(url.pathname).then((saved) => saved ?? fetch(request)));
   }
@@ -50,8 +49,8 @@ self.addEventListener('fetch', (event) => {
 const fromCache = (path) => caches.open(CACHE).then((cache) => cache.match(path));
 
 /** The network first, so a new release is seen at once. The saved page if that fails or drags. */
-async function openPage(request, page) {
-  const saved = await fromCache(page);
+async function openPage(request) {
+  const saved = await fromCache(PAGE);
   if (!saved) return fetch(request);
 
   let timer;

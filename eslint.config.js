@@ -21,7 +21,7 @@ export default defineConfig([
     rules: {
       'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'fetch', 'setTimeout'],
       'no-restricted-properties': ['error', { object: 'Date', property: 'now' }],
-      'no-restricted-imports': ['error', { patterns: ['react*', '../data/*', '../page/*', '../lab/*'] }],
+      'no-restricted-imports': ['error', { patterns: ['react*', '../data/*', '../page/*'] }],
     },
   },
 ]);
