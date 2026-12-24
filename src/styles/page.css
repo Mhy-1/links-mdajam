@@ -1,0 +1,336 @@
+:root {
+  --apex: 6.75rem;
+  --portrait: 7.5rem;
+}
+
+body {
+  position: relative;
+}
+
+/*
+ * The light. A conic gradient centred on the portrait is dark on one side of a
+ * line and light on the other. Its soft edge is an angle, not a width, so the
+ * shadow blurs with distance the way a real one does. It belongs to the wall, so
+ * it scrolls with the portrait that casts it.
+ */
+.light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(130vmax 130vmax at 50% var(--apex), var(--lit), var(--lit-far));
+}
+.light::before,
+.light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.light::before {
+  background: conic-gradient(
+    from calc(263deg - var(--edge)) at 50% var(--apex),
+    transparent,
+    var(--glow) 7deg,
+    transparent 8deg 187deg,
+    var(--glow) 187deg,
+    transparent 194deg
+  );
+}
+.light::after {
+  background: radial-gradient(130vmax 130vmax at 50% var(--apex), var(--shade), var(--shade-far));
+  -webkit-mask: conic-gradient(from calc(270deg - var(--edge)) at 50% var(--apex), transparent, #000 1.2deg 178.8deg, transparent 180deg);
+  mask: conic-gradient(from calc(270deg - var(--edge)) at 50% var(--apex), transparent, #000 1.2deg 178.8deg, transparent 180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .light {
+    animation: day-so-far 1.8s var(--ease) both;
+  }
+  @keyframes day-so-far {
+    from {
+      --edge: 0deg;
+    }
+  }
+}
+
+/* The scale. Each mark sits where its hour line would leave the first screen. */
+.dial {
+  container-type: size;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100svh;
+  overflow: clip;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.hour i,
+.hour b,
+.dial-time {
+  --across: max(cos(var(--turn)), -1 * cos(var(--turn)), 0.0001);
+  --reach: min((50cqw - var(--inset)) / var(--across), (100cqh - var(--apex) - var(--inset)) / sin(var(--turn)));
+  position: absolute;
+  left: calc(50cqw - var(--reach) * cos(var(--turn)));
+  top: calc(var(--apex) + var(--reach) * sin(var(--turn)));
+}
+.hour i {
+  --inset: 0px;
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--turn)));
+}
+.hour b {
+  --inset: 2rem;
+  display: none;
+  font-weight: inherit;
+  transform: translate(-50%, -50%);
+}
+/* The time hangs above the portrait, on the lit side of the other end of the line. */
+.dial-time {
+  --turn: clamp(12deg, var(--edge), 168deg);
+  --inset: 3.25rem;
+  --reach: min((50cqw - var(--inset)) / var(--across), (var(--apex) - 1.5rem) / sin(var(--turn)));
+  left: calc(50cqw + var(--reach) * cos(var(--turn)) + 1.9rem * sin(var(--turn)));
+  top: calc(var(--apex) - var(--reach) * sin(var(--turn)) + 1rem * cos(var(--turn)));
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  width: min(100%, 36rem);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--apex) - var(--portrait) / 2) 1.5rem 2.5rem;
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.portrait {
+  width: var(--portrait);
+  height: var(--portrait);
+  font-size: calc(var(--portrait) * 0.48);
+  box-shadow: 0 1.1rem 2.4rem -0.9rem oklch(0.2 0.08 271 / 0.55);
+}
+.profile h1 {
+  margin-top: 1.4rem;
+  font-size: clamp(2.75rem, 13.5vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+/* Arabic needs room for its marks and must keep its joins. */
+.profile h1:dir(rtl) {
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.profession {
+  margin-top: 0.7rem;
+  font: 500 clamp(1.25rem, 5.4vw, 1.5rem) / 1.3 var(--display);
+  text-wrap: balance;
+}
+.bio {
+  max-width: 40ch;
+  margin-top: 0.8rem;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.specialties {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1.4rem;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.links {
+  border-top: 1px solid var(--rule);
+}
+.links li {
+  border-bottom: 1px solid var(--rule);
+}
+.link {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 1.1rem;
+  min-height: 4.75rem;
+  padding-block: 0.8rem;
+  text-decoration: none;
+}
+/* Light falls on the row under the pointer. */
+.link::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -1rem;
+  border-radius: 14px;
+  background: var(--veil);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+.link .face {
+  grid-row: span 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.35rem;
+}
+.link-name {
+  align-self: end;
+  font: 600 1.4375rem/1.2 var(--display);
+  overflow-wrap: anywhere;
+}
+.link-note {
+  align-self: start;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link:focus-visible {
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+@media (hover: hover) {
+  .link:hover::before {
+    opacity: 1;
+  }
+}
+.link:active::before {
+  opacity: 1;
+}
+
+.notice {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.waiting {
+  border-top: 1px solid var(--rule);
+}
+.waiting i {
+  display: block;
+  height: 4.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: auto;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.share {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 2rem 5rem -1rem oklch(0.15 0.08 271 / 0.6);
+}
+.share::backdrop {
+  background: oklch(0.2 0.07 271 / 0.55);
+}
+.share-body {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+.share header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline-end: -0.6rem;
+}
+.share h2 {
+  font-size: 1.5rem;
+}
+.share-code {
+  width: 100%;
+  border-radius: 12px;
+  background: #fff;
+  fill: #10163a;
+}
+.share-url {
+  font-weight: 500;
+  text-align: center;
+  user-select: all;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.share-actions .button {
+  flex: 1 1 auto;
+}
+.share [role='status'] {
+  min-height: 1.6em;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+@media (max-width: 23.5rem) {
+  .page {
+    padding-inline: 1.15rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .link {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .link .face {
+    grid-row: auto;
+  }
+  .link-name,
+  .link-note {
+    align-self: center;
+  }
+  .link-note {
+    max-width: 12rem;
+  }
+}
+
+@media (min-width: 56rem) {
+  :root {
+    --apex: 7.75rem;
+    --portrait: 8.5rem;
+  }
+  .hour b {
+    display: block;
+  }
+  .page {
+    gap: 2.75rem;
+    padding-bottom: 5rem;
+  }
+}
